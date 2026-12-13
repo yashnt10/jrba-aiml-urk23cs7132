@@ -137,3 +137,9 @@ def test_tickets_main_without_text_shows_usage(capsys):
 
 def test_apply_threshold_custom_threshold():
     assert ml_utils.apply_threshold([0.3, 0.29], 0.3) == [1, 0]
+
+
+def test_encode_labels_ignores_case_and_spaces():
+    assert ml_utils.encode_labels(["Yes", " no ", "YES", "No"]) == [1, 0, 1, 0]
+    with pytest.raises(KeyError):
+        ml_utils.encode_labels(["maybe"])
