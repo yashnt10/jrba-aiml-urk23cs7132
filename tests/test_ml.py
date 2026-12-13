@@ -113,7 +113,9 @@ def ticket_model():
     return tickets.build_text_model().fit(df["text"], df["category"])
 
 
-def test_top_words(ticket_model):
+def test_top_words():
+    # the expected words come from the model fitted on the 75% training split
+    ticket_model = tickets.train_and_evaluate(pd.read_csv("data/tickets.csv"))[0]
     assert tickets.top_words(ticket_model, "no_connection", 3) == ["internet", "no", "no internet"]
     assert tickets.top_words(ticket_model, "billing") == ["bill", "for", "but", "payment", "month"]
 
