@@ -60,3 +60,21 @@ def test_prep_main_prints_and_writes_files(tmp_path, monkeypatch, capsys):
     ]
     assert (tmp_path / "out" / "customers_clean.csv").exists()
     assert (tmp_path / "out" / "eda.png").exists()
+
+
+def test_features_have_no_ids_area_or_leakage():
+    banned = {"customer_id", "area", "area_type", "final_bill_raised", "churned"}
+    assert banned.isdisjoint(train.FEATURES)
+
+
+def test_split_sizes_and_churners(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+    assert (len(X_train), len(X_test), y_test.sum()) == (450, 150, 40)
+
+
+def test_pipeline_learns_medians_from_training_rows_only(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+    pipe = train.build_pipeline(train.DummyClassifier()).fit(X_train, y_train)
+    numbers = pipe.named_steps["prepare"].named_transformers_["numbers"]
+    learned = numbers.named_steps["impute"].statistics_
+    assert list(learned) == list(X_train[train.NUMERIC].median())
