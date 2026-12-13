@@ -151,3 +151,9 @@ def test_split_and_scale_fits_scaler_on_training_rows_only():
     X_train, X_test, y_train, y_test, scaler = ml_utils.split_and_scale(X, y)
     assert (len(X_train), len(X_test), sum(y_test)) == (30, 10, 3)
     assert X_train.mean(axis=0) == pytest.approx([0, 0], abs=1e-6)
+
+
+def test_confusion_counts_order():
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+    assert ml_utils.confusion_counts(y_true, y_pred) == (3, 1, 2, 2)
