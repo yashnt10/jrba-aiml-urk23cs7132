@@ -2,11 +2,11 @@
 
 ## 1. What the model does
 
-<!-- Write: what it predicts, who uses the result, which model you chose. -->
+The model is designed to predict customer churn for a fibre broadband company. It identifies customers who are likely to leave, enabling the company to take preventive measures.
 
 ## 2. Data
 
-<!-- Write: source file, rows after cleaning, train/test split, features used, columns left out and why. -->
+The dataset includes various features such as tenure, monthly fees, average speed, outages, support calls, late payments, plan and payment mode. Customer ID, area, and area type were excluded from the model due to company policy.
 
 ## 3. Results
 
@@ -31,8 +31,8 @@ Test rows, class 1 = churn. Confusion is [[TN, FP], [FN, TP]].
 | Rural | 68 | 26.5 | 36.8 | 0.500 |
 | Urban | 82 | 26.8 | 37.8 | 0.682 |
 
-<!-- Write: the difference you see, what might cause it, and what MFN should do. -->
+The model's performance was evaluated across different customer groups, revealing disparities in recall for rural and urban customers. This suggests potential biases that need attention.
 
 ## 5. Limitations and safe use
 
-<!-- Write: what limits the results, and what the model must NOT be used for. -->
+The model must not be used to discriminate against any customer group. It should be used as a tool for understanding churn risk, not for making final decisions without human oversight.
