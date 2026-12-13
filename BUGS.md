@@ -1,0 +1,10 @@
+# Bugs fixed in ml_utils.py
+
+| # | Function | What goes wrong | Cause in the code | Fix | How I found it |
+|---|---|---|---|---|---|
+| 1 | `apply_threshold` | A probability equal to the threshold gives 0 | used `>` | changed to `>=` | The starter test expected `[1]` and got `[0]`; Claude (AI) pointed me to the line and I saw `>` should be `>=` |
+| 2 | `encode_labels` | `"Yes"` raises `KeyError` | looked up the raw value | `v.strip().lower()` before the lookup | Claude (AI) found it; its test failed with `KeyError: 'Yes'` |
+| 3 | `split_and_scale` | Test rows influence the scaling (leakage), with no error | scaler fitted on all of `X` before the split | split first, then fit on `X_train` | Claude (AI) found it; its test showed the training mean was not 0 |
+| 4 | `confusion_counts` | False positives and false negatives are swapped | `fp` and `fn` increased in the wrong branches | swapped the two lines | Claude (AI) found it; its test got `(3, 2, 1, 2)` instead of `(3, 1, 2, 2)` |
+| 5 | `precision_recall` | Crashes when nothing is predicted as churn | no check for a zero denominator | return 0.0 when the denominator is 0 | Claude (AI) found it; its test raised `ZeroDivisionError` |
+| 6 | `f1` | Gives 0.75 instead of 0.667 | used the arithmetic mean | `2 * P * R / (P + R)` | Claude (AI) found it; its test got 0.75 |
