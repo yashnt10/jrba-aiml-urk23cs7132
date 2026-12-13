@@ -7,4 +7,4 @@
 | 3 | `split_and_scale` | Test rows influence the scaling (leakage), with no error | scaler fitted on all of `X` before the split | split first, then fit on `X_train` | Claude (AI) found it; its test showed the training mean was not 0 |
 | 4 | `confusion_counts` | False positives and false negatives are swapped | `fp` and `fn` increased in the wrong branches | swapped the two lines | Claude (AI) found it; its test got `(3, 2, 1, 2)` instead of `(3, 1, 2, 2)` |
 | 5 | `precision_recall` | Crashes when nothing is predicted as churn | no check for a zero denominator | return 0.0 when the denominator is 0 | Claude (AI) found it; its test raised `ZeroDivisionError` |
-| 6 | `f1` | Gives 0.75 instead of 0.667 | used the arithmetic mean | `2 * P * R / (P + R)` | Claude (AI) found it; its test got 0.75 |
+| 6 | `f1` | Gives 0.75 instead of 0.667 | used the arithmetic mean | `2 * P * R / (P + R)` | Claude (AI) found it; its test got 0.75. I worked out why it matters: with precision 1.0 and recall 0, the plain average gives 0.5 but F1 gives 0, and a model that finds no leavers should score zero |
