@@ -94,3 +94,14 @@ def test_train_main_saves_all_five_runs(tmp_path, monkeypatch):
     assert train.main([str(data)]) == 0
     saved = json.loads((tmp_path / "out" / "metrics.json").read_text(encoding="utf-8"))
     assert set(saved) == {"baseline", "logistic", "logistic_balanced", "tree", "leakage"}
+
+
+def test_clean_text_removes_punctuation_and_extra_spaces():
+    assert tickets.clean_text("Bill: Rs.1,250??") == "bill rs 1 250"
+    assert tickets.clean_text(" NET not working!!! Since 9AM... ") == "net not working since 9am"
+
+
+def test_train_and_evaluate_scores():
+    model, metrics, X_test, y_test = tickets.train_and_evaluate(pd.read_csv("data/tickets.csv"))
+    assert len(X_test) == len(y_test) == 60
+    assert metrics == {"accuracy": 0.967, "macro_f1": 0.963}
