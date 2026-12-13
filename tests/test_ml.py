@@ -133,3 +133,7 @@ def test_tickets_main_without_text_shows_usage(capsys):
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err.startswith("Usage: python tickets.py")
+
+
+def test_apply_threshold_custom_threshold():
+    assert ml_utils.apply_threshold([0.3, 0.29], 0.3) == [1, 0]
