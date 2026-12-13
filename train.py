@@ -34,6 +34,7 @@ FEATURES = NUMERIC + CATEGORICAL
 TARGET = "churned"
 
 
+# AI-assisted (Claude), checked by me
 def split_data(df, features=FEATURES):
     """75/25 split with the same share of churners in both parts."""
     return train_test_split(
@@ -88,6 +89,7 @@ def group_report(y_true, y_pred, groups):
     return pd.DataFrame.from_dict(rows, orient="index")
 
 
+# AI-assisted (Claude), checked by me
 def make_models():
     """The 4 models to compare."""
     return {
@@ -98,6 +100,7 @@ def make_models():
     }
 
 
+# AI-assisted (Claude), checked by me
 def format_result(name, result):
     """One printed line for one model."""
     return (

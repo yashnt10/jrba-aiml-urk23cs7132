@@ -36,6 +36,7 @@ def test_baseline_model(customers):
 # ---- my own tests below ----
 
 
+# AI-assisted (Claude), checked by me
 def test_clean_customers_leaves_input_unchanged():
     raw = prep.load_raw("data/customers.csv")
     before = raw.copy()
@@ -49,6 +50,7 @@ def test_churn_rate_by_payment_mode(customers):
     assert list(rate.index) == ["AutoPay", "Cash", "UPI"]
 
 
+# AI-assisted (Claude), checked by me
 def test_prep_main_prints_and_writes_files(tmp_path, monkeypatch, capsys):
     data = Path("data/customers.csv").resolve()
     monkeypatch.chdir(tmp_path)  # so out/ is created in a temporary folder
@@ -73,6 +75,7 @@ def test_split_sizes_and_churners(customers):
     assert (len(X_train), len(X_test), y_test.sum()) == (450, 150, 40)
 
 
+# AI-assisted (Claude), checked by me
 def test_pipeline_learns_medians_from_training_rows_only(customers):
     X_train, X_test, y_train, y_test = train.split_data(customers)
     pipe = train.build_pipeline(train.DummyClassifier()).fit(X_train, y_train)
@@ -81,6 +84,7 @@ def test_pipeline_learns_medians_from_training_rows_only(customers):
     assert list(learned) == list(X_train[train.NUMERIC].median())
 
 
+# AI-assisted (Claude), checked by me
 def test_group_report_with_a_group_without_churners():
     report = train.group_report([1, 0, 0, 1, 1], [1, 1, 0, 0, 1], ["B", "A", "A", "B", "B"])
     assert list(report.index) == ["A", "B"]
@@ -88,6 +92,7 @@ def test_group_report_with_a_group_without_churners():
     assert report.loc["B"].tolist() == [3, 100.0, 66.7, 0.667]
 
 
+# AI-assisted (Claude), checked by me
 def test_train_main_saves_all_five_runs(tmp_path, monkeypatch):
     data = Path("data/customers.csv").resolve()
     monkeypatch.chdir(tmp_path)
@@ -113,6 +118,7 @@ def ticket_model():
     return tickets.build_text_model().fit(df["text"], df["category"])
 
 
+# AI-assisted (Claude), checked by me
 def test_top_words():
     # the expected words come from the model fitted on the 75% training split
     ticket_model = tickets.train_and_evaluate(pd.read_csv("data/tickets.csv"))[0]
@@ -120,6 +126,7 @@ def test_top_words():
     assert tickets.top_words(ticket_model, "billing") == ["bill", "for", "but", "payment", "month"]
 
 
+# AI-assisted (Claude), checked by me
 @pytest.mark.parametrize(
     "text, expected",
     [("Net not working since morning", ("no_connection", 1.0)), ("hello", ("needs_human", 0.36))],
@@ -128,6 +135,7 @@ def test_predict_ticket(ticket_model, text, expected):
     assert tickets.predict_ticket(ticket_model, text) == expected
 
 
+# AI-assisted (Claude), checked by me
 def test_tickets_main_without_text_shows_usage(capsys):
     assert tickets.main([]) == 1
     captured = capsys.readouterr()
@@ -145,6 +153,7 @@ def test_encode_labels_ignores_case_and_spaces():
         ml_utils.encode_labels(["maybe"])
 
 
+# AI-assisted (Claude), checked by me
 def test_split_and_scale_fits_scaler_on_training_rows_only():
     X = [[float(i), float(i * i)] for i in range(40)]
     y = [0] * 28 + [1] * 12
@@ -159,6 +168,7 @@ def test_confusion_counts_order():
     assert ml_utils.confusion_counts(y_true, y_pred) == (3, 1, 2, 2)
 
 
+# AI-assisted (Claude), checked by me
 def test_precision_recall_values_and_zero_denominator():
     y_true = [1, 0, 1, 1, 0, 0, 1, 0]
     y_pred = [1, 0, 0, 1, 1, 0, 0, 0]

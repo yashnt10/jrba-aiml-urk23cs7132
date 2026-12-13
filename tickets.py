@@ -17,6 +17,7 @@ def clean_text(text):
     return re.sub(r" +", " ", text).strip()
 
 
+# AI-assisted (Claude), checked by me
 def build_text_model():
     """TF-IDF on words and word pairs, then Naive Bayes."""
     return Pipeline(
