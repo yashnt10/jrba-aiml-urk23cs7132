@@ -42,3 +42,9 @@ def clean_customers(raw):
     for name in COUNT_COLUMNS + ["churned"]:
         df[name] = df[name].astype(int)
     return df.reset_index(drop=True)
+
+
+def churn_rate_by(df, column):
+    """Churn rate in % for each value of column, 1 decimal, sorted A-Z / smallest first."""
+    rate = df.groupby(column)["churned"].mean() * 100
+    return rate.round(1).sort_index()

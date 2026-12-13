@@ -38,3 +38,9 @@ def test_clean_customers_leaves_input_unchanged():
     before = raw.copy()
     prep.clean_customers(raw)
     pd.testing.assert_frame_equal(raw, before)
+
+
+def test_churn_rate_by_payment_mode(customers):
+    rate = prep.churn_rate_by(customers, "payment_mode")
+    assert rate.to_dict() == {"AutoPay": 15.9, "Cash": 37.9, "UPI": 23.8}
+    assert list(rate.index) == ["AutoPay", "Cash", "UPI"]
