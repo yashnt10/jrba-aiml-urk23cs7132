@@ -105,3 +105,29 @@ def test_train_and_evaluate_scores():
     model, metrics, X_test, y_test = tickets.train_and_evaluate(pd.read_csv("data/tickets.csv"))
     assert len(X_test) == len(y_test) == 60
     assert metrics == {"accuracy": 0.967, "macro_f1": 0.963}
+
+
+@pytest.fixture(scope="module")
+def ticket_model():
+    df = pd.read_csv("data/tickets.csv")
+    return tickets.build_text_model().fit(df["text"], df["category"])
+
+
+def test_top_words(ticket_model):
+    assert tickets.top_words(ticket_model, "no_connection", 3) == ["internet", "no", "no internet"]
+    assert tickets.top_words(ticket_model, "billing") == ["bill", "for", "but", "payment", "month"]
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [("Net not working since morning", ("no_connection", 1.0)), ("hello", ("needs_human", 0.36))],
+)
+def test_predict_ticket(ticket_model, text, expected):
+    assert tickets.predict_ticket(ticket_model, text) == expected
+
+
+def test_tickets_main_without_text_shows_usage(capsys):
+    assert tickets.main([]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.startswith("Usage: python tickets.py")

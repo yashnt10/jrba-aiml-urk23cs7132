@@ -1,5 +1,7 @@
 import re
+import sys
 
+import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
@@ -38,3 +40,47 @@ def train_and_evaluate(df):
         "macro_f1": round(float(f1_score(y_test, predicted, average="macro")), 3),
     }
     return model, metrics, X_test, y_test
+
+
+# AI-assisted (Claude), checked by me
+def top_words(model, category, n=5):
+    """The n words or word pairs that weigh most for one category (ties A-Z)."""
+    words = model.named_steps["tfidf"].get_feature_names_out()
+    nb = model.named_steps["nb"]
+    row = list(nb.classes_).index(category)
+    ranked = sorted(zip(words, nb.feature_log_prob_[row]), key=lambda pair: (-pair[1], pair[0]))
+    return [str(word) for word, _ in ranked[:n]]
+
+
+# AI-assisted (Claude), checked by me
+def predict_ticket(model, text, min_confidence=0.5):
+    """Return (category, probability), or needs_human when the model is unsure."""
+    probabilities = model.predict_proba([text])[0]
+    best = probabilities.argmax()
+    category = str(model.classes_[best])
+    probability = float(probabilities[best])
+    if probability < min_confidence:
+        category = "needs_human"
+    return category, round(probability, 2)
+
+
+# AI-assisted (Claude), checked by me
+def main(argv=None):
+    """Train on all tickets and classify the text given on the command line."""
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv or not argv[0].strip():
+        print('Usage: python tickets.py "<ticket text>"', file=sys.stderr)
+        return 1
+
+    df = pd.read_csv("data/tickets.csv")
+    model = build_text_model().fit(df["text"], df["category"])
+    category, probability = predict_ticket(model, argv[0])
+    if category == "needs_human":
+        print(f"needs_human ({probability:.2f}) - send to a support agent")
+    else:
+        print(f"{category} ({probability:.2f})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
