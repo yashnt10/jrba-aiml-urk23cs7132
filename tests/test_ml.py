@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -78,3 +79,18 @@ def test_pipeline_learns_medians_from_training_rows_only(customers):
     numbers = pipe.named_steps["prepare"].named_transformers_["numbers"]
     learned = numbers.named_steps["impute"].statistics_
     assert list(learned) == list(X_train[train.NUMERIC].median())
+
+
+def test_group_report_with_a_group_without_churners():
+    report = train.group_report([1, 0, 0, 1, 1], [1, 1, 0, 0, 1], ["B", "A", "A", "B", "B"])
+    assert list(report.index) == ["A", "B"]
+    assert report.loc["A"].tolist() == [2, 0.0, 50.0, 0.0]
+    assert report.loc["B"].tolist() == [3, 100.0, 66.7, 0.667]
+
+
+def test_train_main_saves_all_five_runs(tmp_path, monkeypatch):
+    data = Path("data/customers.csv").resolve()
+    monkeypatch.chdir(tmp_path)
+    assert train.main([str(data)]) == 0
+    saved = json.loads((tmp_path / "out" / "metrics.json").read_text(encoding="utf-8"))
+    assert set(saved) == {"baseline", "logistic", "logistic_balanced", "tree", "leakage"}
