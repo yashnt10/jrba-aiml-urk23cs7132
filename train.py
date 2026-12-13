@@ -107,6 +107,14 @@ def format_result(name, result):
 
 
 # AI-assisted (Claude), checked by me
+def area_averages(df):
+    """Average of each number column for Rural and Urban: everyone, and leavers only."""
+    everyone = df.groupby("area_type")[NUMERIC].mean().T
+    leavers = df[df[TARGET] == 1].groupby("area_type")[NUMERIC].mean().T
+    return pd.concat({"all": everyone, "left": leavers}, axis=1).round(2)
+
+
+# AI-assisted (Claude), checked by me
 def main(argv=None):
     """Train and compare the models, run the leakage and fairness checks, save results."""
     argv = sys.argv[1:] if argv is None else argv
@@ -137,6 +145,9 @@ def main(argv=None):
     predicted = pipes["logistic_balanced"].predict(X_test)
     print("\nlogistic_balanced by area_type (test rows):")
     print(group_report(y_test, predicted, df.loc[X_test.index, "area_type"]).to_string())
+
+    print("\nAverages by area_type (all cleaned customers, and only those who left):")
+    print(area_averages(df).to_string())
 
     out = Path("out")
     out.mkdir(exist_ok=True)
