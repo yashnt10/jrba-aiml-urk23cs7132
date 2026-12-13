@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -44,3 +46,17 @@ def test_churn_rate_by_payment_mode(customers):
     rate = prep.churn_rate_by(customers, "payment_mode")
     assert rate.to_dict() == {"AutoPay": 15.9, "Cash": 37.9, "UPI": 23.8}
     assert list(rate.index) == ["AutoPay", "Cash", "UPI"]
+
+
+def test_prep_main_prints_and_writes_files(tmp_path, monkeypatch, capsys):
+    data = Path("data/customers.csv").resolve()
+    monkeypatch.chdir(tmp_path)  # so out/ is created in a temporary folder
+    assert prep.main([str(data)]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "Raw rows: 621",
+        "Clean rows: 600",
+        "Churn rate: 26.3%",
+        "Missing avg_speed_mbps: 31",
+    ]
+    assert (tmp_path / "out" / "customers_clean.csv").exists()
+    assert (tmp_path / "out" / "eda.png").exists()
