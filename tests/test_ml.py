@@ -31,3 +31,10 @@ def test_baseline_model(customers):
     assert train.evaluate(pipe, X_test, y_test)["accuracy"] == 0.733
 
 # ---- my own tests below ----
+
+
+def test_clean_customers_leaves_input_unchanged():
+    raw = prep.load_raw("data/customers.csv")
+    before = raw.copy()
+    prep.clean_customers(raw)
+    pd.testing.assert_frame_equal(raw, before)
